@@ -14,6 +14,10 @@ inputs:
     description: GitHub environment name shown in the deployment record.
     required: false
     default: production
+  environment_url:
+    description: Public URL shown in the deployment record. Leave empty for private services (payments, signals).
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -54,19 +58,6 @@ runs:
           --service "$RAILWAY_SERVICE_ID" \
           -m "${{ github.ref_name }}"
 
-    - name: Resolve Railway service URL
-      if: success()
-      shell: bash
-      env:
-        RAILWAY_TOKEN: ${{ inputs.railway_token }}
-      run: |
-        service_url=$(pnpm dlx @railway/cli domain \
-          --project "${{ inputs.railway_project_id }}" \
-          --environment "${{ inputs.railway_environment_id }}" \
-          --service "${{ inputs.railway_service_id }}" \
-          --json | jq -r '.domains[0] // .domain // empty')
-        echo "RAILWAY_SERVICE_URL=$service_url" >> "$GITHUB_ENV"
-
     - name: Update deployment status — success
       if: success()
       shell: bash
@@ -75,7 +66,7 @@ runs:
       run: |
         gh api "repos/$GITHUB_REPOSITORY/deployments/$RAILWAY_GH_DEPLOYMENT_ID/statuses" \
           -f state=success \
-          -f environment_url="$RAILWAY_SERVICE_URL" \
+          -f environment_url="${{ inputs.environment_url }}" \
           -f log_url="${{ github.server_url }}/$GITHUB_REPOSITORY/actions/runs/${{ github.run_id }}"
 
     - name: Update deployment status — failure

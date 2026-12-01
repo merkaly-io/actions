@@ -36,6 +36,7 @@ Build and deploy to Railway, then record a GitHub deployment.
 | `railway_service_id` | yes | — | Railway service UUID |
 | `railway_token` | yes | — | Railway API token |
 | `environment` | no | `production` | GitHub environment name shown in the deployment record |
+| `environment_url` | no | `''` | Public URL shown in the deployment record; empty for private services |
 
 **Required job permission:**
 ```yaml
@@ -47,8 +48,9 @@ permissions:
 1. Builds the app (`pnpm build`)
 2. Creates a GitHub deployment and marks it `in_progress`
 3. Deploys to Railway (`railway up --ci`)
-4. Resolves the Railway service URL (`railway domain`)
-5. Updates the GitHub deployment to `success` (with `environment_url`) or `failure`
+4. Updates the GitHub deployment to `success` (with `environment_url` when given) or `failure`
+
+The action never creates a Railway domain: `railway domain` creates one when the service has none, which exposed private services (payments, signals) to the internet.
 
 ---
 
