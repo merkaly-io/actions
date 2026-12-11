@@ -120,13 +120,17 @@ Delete every GitHub Actions cache of a ref that no other run can reuse: a PR mer
 Any other ref (for example `refs/heads/master`) is skipped. It never fails the job: with no caches
 it exits 0, and on an API error it only logs a warning.
 
+- On a PR event the default ref is the PR merge ref, built from the PR number: once a PR is merged,
+  its `closed` run has `github.ref` = `refs/heads/master`.
+- For a tag it also deletes `refs/heads/refs/tags/<tag>`, the ref GitHub stores tag caches under.
+
 ```yaml
 - uses: merkaly-io/actions/cache-cleanup@master
 ```
 
 | Input | Required | Default | Description |
 |---|---|---|---|
-| `ref` | no | `github.ref` | Ref whose caches are deleted |
+| `ref` | no | PR merge ref on PR events, else `github.ref` | Ref whose caches are deleted |
 
 **Required job permission:**
 ```yaml
