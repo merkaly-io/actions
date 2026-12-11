@@ -3,7 +3,7 @@ description: Delete the GitHub Actions caches of a PR merge ref or a release tag
 
 inputs:
   ref:
-    description: Ref whose caches are deleted (refs/pull/<n>/merge or refs/tags/<tag>); defaults to github.ref
+    description: Ref whose caches are deleted (refs/pull/<n>/merge or refs/tags/<tag>); defaults to the PR merge ref on PR events, else github.ref
     required: false
     default: ''
 
@@ -12,13 +12,17 @@ runs:
   steps:
     - run: |
         case "$REF" in
-          refs/pull/*/merge|refs/tags/*) ;;
+          refs/pull/*/merge) REFS=("$REF") ;;
+          refs/tags/*) REFS=("$REF" "refs/heads/$REF") ;; # GitHub stores tag caches under refs/heads/refs/tags/<tag>
           *) echo "::notice::Skipping cache cleanup for $REF (only PR merge refs and tags)"; exit 0 ;;
         esac
 
-        gh cache delete --all --ref "$REF" --succeed-on-no-caches --repo "$GITHUB_REPOSITORY" \
-          || echo "::warning::Could not delete caches for $REF (needs permissions: actions: write)" # never fails the job
+        for ref in "${REFS[@]}"; do
+          echo "Deleting caches of $ref"
+          gh cache delete --all --ref "$ref" --succeed-on-no-caches --repo "$GITHUB_REPOSITORY" \
+            || echo "::warning::Could not delete caches for $ref (needs permissions: actions: write)" # never fails the job
+        done
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
-        REF: ${{ inputs.ref || github.ref }}
+        REF: ${{ inputs.ref || (github.event.pull_request.number && format('refs/pull/{0}/merge', github.event.pull_request.number)) || github.ref }} # merged PRs run on refs/heads/master
