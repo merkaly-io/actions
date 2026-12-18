@@ -18,11 +18,17 @@ inputs:
     description: Public URL shown in the deployment record. Leave empty for private services (payments, signals).
     required: false
     default: ''
+  packages_token:
+    description: Token that reads the @merkaly-io packages of GitHub Packages, passed to setup.
+    required: false
+    default: ''
 
 runs:
   using: composite
   steps:
     - uses: merkaly-io/actions/setup@master
+      with:
+        packages_token: ${{ inputs.packages_token }}
 
     - name: Create GitHub deployment
       shell: bash

@@ -1,5 +1,5 @@
 name: Publish
-description: Validate tag, configure npm registry and publish package
+description: Validate tag and publish the package to GitHub Packages (@merkaly-io scope)
 
 runs:
   using: composite
@@ -20,7 +20,10 @@ runs:
     - uses: actions/setup-node@v6
       with:
         node-version: 24
-        registry-url: https://registry.npmjs.org
+        registry-url: https://npm.pkg.github.com
+        scope: '@merkaly-io'
 
-    - run: pnpm publish --access public --no-git-checks
+    - run: pnpm publish --no-git-checks
       shell: bash
+      env:
+        NODE_AUTH_TOKEN: ${{ github.token }} # the job needs packages: write
