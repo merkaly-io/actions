@@ -10,9 +10,13 @@ Checkout, enable corepack, set up Node 24 with pnpm cache, and install dependenc
 
 ```yaml
 - uses: merkaly-io/actions/setup@master
+  with:
+    packages_token: ${{ secrets.PACKAGES_TOKEN }} # only repos that install @merkaly-io packages
 ```
 
-No inputs.
+| Input | Required | Default | Description |
+|---|---|---|---|
+| `packages_token` | no | `''` | Token with `read:packages`, exposed to `pnpm install` as `NODE_AUTH_TOKEN` (the repo `.npmrc` reads it for `npm.pkg.github.com`) |
 
 ---
 
@@ -37,6 +41,7 @@ Build and deploy to Railway, then record a GitHub deployment.
 | `railway_token` | yes | — | Railway API token |
 | `environment` | no | `production` | GitHub environment name shown in the deployment record |
 | `environment_url` | no | `''` | Public URL shown in the deployment record; empty for private services |
+| `packages_token` | no | `''` | Passed to `setup` for repos that install `@merkaly-io` packages |
 
 **Required job permission:**
 ```yaml
@@ -56,13 +61,20 @@ The action never creates a Railway domain: `railway domain` creates one when the
 
 ### `publish`
 
-Validate that the tag matches `package.json` version, configure the npm registry, and publish.
+Validate that the tag matches `package.json` version and publish to GitHub Packages (`npm.pkg.github.com`, scope `@merkaly-io`) with the job's `GITHUB_TOKEN`.
 
 ```yaml
 - uses: merkaly-io/actions/publish@master
 ```
 
-No inputs. Requires `NODE_AUTH_TOKEN` to be set (via `actions/setup-node` registry-url or a secret).
+No inputs.
+
+**Required job permission:**
+```yaml
+permissions:
+  contents: read
+  packages: write
+```
 
 ---
 
